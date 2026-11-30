@@ -319,36 +319,46 @@ export function initReportDetail(params = {}) {
       const emailInput = await promptDialog(
         `Please enter the Parent's Email Address to send the report:`, 
         '', 
-        { title: `Missing Parent Email for ${student.studentName}`, type: 'email' }
+        { title: `Missing Parent Email for ${escapeHtml(student.studentName)}`, type: 'email' }
       );
       if (!emailInput || !emailInput.trim()) {
         toast.error('Parent email is required to send the report.');
         return;
       }
+
+      const trimmedEmail = emailInput.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(trimmedEmail)) {
+        toast.error('Please enter a valid email address.');
+        return;
+      }
+
       let nameInput = student?.parentName;
       if (!nameInput) {
         nameInput = await promptDialog(
-          `(Optional) Enter the Parent/Guardian's Name for ${student.studentName}:`, 
-          'Parent/Guardian', 
+          `(Optional) Enter the Parent/Guardian's Name for ${escapeHtml(student.studentName)}:`, 
+          '', 
           { title: 'Parent/Guardian Name' }
         );
       }
       
+      const trimmedName = nameInput?.trim() || null;
+
       try {
         await updateStudent(student.id, { 
-          parentEmail: emailInput.trim(), 
-          parentName: (nameInput || 'Parent/Guardian').trim() 
+          parentEmail: trimmedEmail, 
+          parentName: trimmedName 
         });
         toast.success('Student record updated with parent details.');
-        student.parentEmail = emailInput.trim();
-        student.parentName = (nameInput || 'Parent/Guardian').trim();
+        student.parentEmail = trimmedEmail;
+        student.parentName = trimmedName;
       } catch (err) {
         toast.error('Failed to update student record: ' + err.message);
         return;
       }
     }
 
-    const confirmed = await confirmDialog(`Send this report to ${student?.parentName || 'parent'} at ${student?.parentEmail}?`, { title: 'Send Report' });
+    const confirmed = await confirmDialog(`Send this report to ${escapeHtml(student?.parentName || 'parent')} at ${escapeHtml(student?.parentEmail)}?`, { title: 'Send Report' });
     if (!confirmed) return;
 
     const btn = document.getElementById('btn-send');
@@ -362,7 +372,7 @@ export function initReportDetail(params = {}) {
       if (isEmailConfigured()) {
         await sendReportEmail({
           parentEmail: stu.parentEmail,
-          parentName: stu.parentName,
+          parentName: stu.parentName || 'Parent/Guardian',
           studentName: stu.studentName,
           subject: rep.subject,
           assessmentType: rep.assessmentType,

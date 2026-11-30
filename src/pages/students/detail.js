@@ -86,9 +86,7 @@ export async function renderStudentDetail(params = {}) {
                 <div class="info-row">
                   <span class="info-row-label">Parent Email</span>
                   <span class="info-row-value">
-                    <a href="mailto:${escapeHtml(student.parentEmail || '')}" style="color:var(--teal-400);text-decoration:none;">
-                      ${escapeHtml(student.parentEmail || '—')}
-                    </a>
+                    ${student.parentEmail ? `<a href="mailto:${escapeHtml(student.parentEmail)}" style="color:var(--teal-400);text-decoration:none;">${escapeHtml(student.parentEmail)}</a>` : '—'}
                   </span>
                 </div>
                 <div class="info-row">

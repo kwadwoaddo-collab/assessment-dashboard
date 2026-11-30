@@ -83,9 +83,7 @@ function renderStudentsTable(students) {
       </td>
       <td>${escapeHtml(s.parentName || '—')}</td>
       <td>
-        <a href="mailto:${escapeHtml(s.parentEmail || '')}" style="color:var(--teal-400);text-decoration:none;">
-          ${escapeHtml(s.parentEmail || '—')}
-        </a>
+        ${s.parentEmail ? `<a href="mailto:${escapeHtml(s.parentEmail)}" style="color:var(--teal-400);text-decoration:none;">${escapeHtml(s.parentEmail)}</a>` : '—'}
       </td>
       <td>${escapeHtml(s.school || '—')}</td>
       <td>${formatDate(s.startDate)}</td>
@@ -96,22 +94,22 @@ function renderStudentsTable(students) {
       </td>
       <td>
         <div class="table-actions">
-          <button class="btn btn-secondary btn-sm" data-student-view="${s.id}" title="View profile">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <button class="btn btn-secondary btn-sm" data-student-view="${s.id}" title="View profile" aria-label="View profile for ${escapeHtml(s.studentName)}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
-          <button class="btn btn-secondary btn-sm" data-student-report="${s.id}" title="New report">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <button class="btn btn-secondary btn-sm" data-student-report="${s.id}" title="New report" aria-label="New report for ${escapeHtml(s.studentName)}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
           </button>
           ${isManagerOrAdmin() ? `
-          <button class="btn btn-secondary btn-sm" data-student-edit="${s.id}" title="Edit">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <button class="btn btn-secondary btn-sm" data-student-edit="${s.id}" title="Edit" aria-label="Edit student ${escapeHtml(s.studentName)}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </button>
           ${s.active !== false ? `
-          <button class="btn btn-danger btn-sm" data-student-deactivate="${s.id}" title="Deactivate">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <button class="btn btn-danger btn-sm" data-student-deactivate="${s.id}" title="Deactivate" aria-label="Deactivate student ${escapeHtml(s.studentName)}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
           </button>` : `
-          <button class="btn btn-secondary btn-sm" data-student-activate="${s.id}" title="Reactivate">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          <button class="btn btn-secondary btn-sm" data-student-activate="${s.id}" title="Reactivate" aria-label="Reactivate student ${escapeHtml(s.studentName)}">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
           </button>`}` : ''}
         </div>
       </td>

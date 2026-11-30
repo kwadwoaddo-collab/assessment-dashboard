@@ -1,3 +1,4 @@
+import { escapeHtml } from "../utils.js";
 // ================================================================
 // Dialog UI Component (Modern top-layer animated dialogs)
 // ================================================================
@@ -113,14 +114,17 @@ export function confirmDialog(message, options = {}) {
 
     dialog.innerHTML = `
       <div class="modern-dialog-content">
-        <div class="modern-dialog-title">${title}</div>
-        <div class="modern-dialog-desc">${message}</div>
+        <div class="modern-dialog-title"></div>
+        <div class="modern-dialog-desc"></div>
         <div class="modern-dialog-actions">
-          <button class="btn btn-secondary" id="dialog-cancel">${cancelText}</button>
-          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="dialog-confirm">${confirmText}</button>
+          <button class="btn btn-secondary" id="dialog-cancel">${escapeHtml(cancelText)}</button>
+          <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="dialog-confirm">${escapeHtml(confirmText)}</button>
         </div>
       </div>
     `;
+
+    dialog.querySelector(".modern-dialog-title").textContent = title;
+    dialog.querySelector(".modern-dialog-desc").textContent = message;
 
     document.body.appendChild(dialog);
 
@@ -168,23 +172,27 @@ export function promptDialog(message, defaultValue = '', options = {}) {
 
     dialog.innerHTML = `
       <div class="modern-dialog-content">
-        <div class="modern-dialog-title">${title}</div>
-        <div class="modern-dialog-desc">${message}</div>
+        <div class="modern-dialog-title"></div>
+        <div class="modern-dialog-desc"></div>
         <div style="margin-bottom: 24px;">
-          <input type="${type}" id="dialog-input" class="form-control" value="${escapedValue}" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-color, rgba(148, 163, 184, 0.5)); border-radius: 8px; background: rgba(0,0,0,0.1); color: inherit;" autocomplete="off"/>
+          <input type="${type === 'email' ? 'email' : 'text'}" id="dialog-input" class="form-control" style="width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--border-color, rgba(148, 163, 184, 0.5)); border-radius: 8px; background: rgba(0,0,0,0.1); color: inherit;" autocomplete="off"/>
         </div>
         <div class="modern-dialog-actions">
-          <button class="btn btn-secondary" id="dialog-cancel">${cancelText}</button>
-          <button class="btn btn-primary" id="dialog-confirm">${confirmText}</button>
+          <button class="btn btn-secondary" id="dialog-cancel">${escapeHtml(cancelText)}</button>
+          <button class="btn btn-primary" id="dialog-confirm">${escapeHtml(confirmText)}</button>
         </div>
       </div>
     `;
+
+    dialog.querySelector(".modern-dialog-title").textContent = title;
+    dialog.querySelector(".modern-dialog-desc").textContent = message;
 
     document.body.appendChild(dialog);
 
     const btnCancel = dialog.querySelector('#dialog-cancel');
     const btnConfirm = dialog.querySelector('#dialog-confirm');
     const input = dialog.querySelector('#dialog-input');
+    input.value = defaultValue || '';
 
     const closeDialog = (result) => {
       dialog.close();
@@ -197,10 +205,17 @@ export function promptDialog(message, defaultValue = '', options = {}) {
       resolve(result);
     };
 
+    const handleConfirm = () => {
+      if (input.reportValidity && !input.reportValidity()) {
+        return;
+      }
+      closeDialog(input.value);
+    };
+
     btnCancel.addEventListener('click', () => closeDialog(null));
-    btnConfirm.addEventListener('click', () => closeDialog(input.value));
+    btnConfirm.addEventListener('click', handleConfirm);
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') closeDialog(input.value);
+      if (e.key === 'Enter') handleConfirm();
     });
 
     dialog.addEventListener('click', (e) => {
@@ -226,13 +241,16 @@ export function alertDialog(message, options = {}) {
 
     dialog.innerHTML = `
       <div class="modern-dialog-content">
-        <div class="modern-dialog-title">${title}</div>
-        <div class="modern-dialog-desc">${message}</div>
+        <div class="modern-dialog-title"></div>
+        <div class="modern-dialog-desc"></div>
         <div class="modern-dialog-actions">
-          <button class="btn btn-primary" id="dialog-confirm">${confirmText}</button>
+          <button class="btn btn-primary" id="dialog-confirm">${escapeHtml(confirmText)}</button>
         </div>
       </div>
     `;
+
+    dialog.querySelector(".modern-dialog-title").textContent = title;
+    dialog.querySelector(".modern-dialog-desc").textContent = message;
 
     document.body.appendChild(dialog);
 
