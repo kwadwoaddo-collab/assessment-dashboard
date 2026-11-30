@@ -314,12 +314,13 @@ export function initReportDetail(params = {}) {
   document.getElementById('btn-send')?.addEventListener('click', async () => {
     const report = await getReportById(params.id);
     let student = await getStudentById(report.studentId);
+    if (!student) { toast.error('Student record not found.'); return; }
 
-    if (!student?.parentEmail) {
+    if (!student.parentEmail) {
       const emailInput = await promptDialog(
         `Please enter the Parent's Email Address to send the report:`, 
         '', 
-        { title: `Missing Parent Email for ${escapeHtml(student.studentName)}`, type: 'email' }
+        { title: `Missing Parent Email for ${student.studentName}`, type: 'email' }
       );
       if (!emailInput || !emailInput.trim()) {
         toast.error('Parent email is required to send the report.');
@@ -333,10 +334,10 @@ export function initReportDetail(params = {}) {
         return;
       }
 
-      let nameInput = student?.parentName;
+      let nameInput = student.parentName;
       if (!nameInput) {
         nameInput = await promptDialog(
-          `(Optional) Enter the Parent/Guardian's Name for ${escapeHtml(student.studentName)}:`, 
+          `(Optional) Enter the Parent/Guardian's Name for ${student.studentName}:`, 
           '', 
           { title: 'Parent/Guardian Name' }
         );
@@ -358,7 +359,7 @@ export function initReportDetail(params = {}) {
       }
     }
 
-    const confirmed = await confirmDialog(`Send this report to ${escapeHtml(student?.parentName || 'parent')} at ${escapeHtml(student?.parentEmail)}?`, { title: 'Send Report' });
+    const confirmed = await confirmDialog(`Send this report to ${student.parentName || 'parent'} at ${student.parentEmail}?`, { title: 'Send Report' });
     if (!confirmed) return;
 
     const btn = document.getElementById('btn-send');
