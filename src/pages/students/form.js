@@ -54,18 +54,17 @@ export async function renderStudentForm(params = {}) {
                 <div id="studentName-error" class="error-msg"><span aria-hidden="true">❌</span> Please enter the student's name.</div>
               </div>
               <div class="form-group">
-                <label class="form-label" for="parentName">Parent / Guardian Name <span class="required">*</span></label>
+                <label class="form-label" for="parentName">Parent / Guardian Name</label>
                 <input type="text" id="parentName" name="parentName" class="form-control"
-                  value="${escapeHtml(v.parentName || '')}" placeholder="e.g. Jane Smith" required aria-errormessage="parentName-error" />
-                <div id="parentName-error" class="error-msg"><span aria-hidden="true">❌</span> Please enter the parent or guardian's name.</div>
+                  value="${escapeHtml(v.parentName || '')}" placeholder="e.g. Jane Smith" />
               </div>
             </div>
 
             <div class="form-group mt-2">
-              <label class="form-label" for="parentEmail">Parent Email Address <span class="required">*</span></label>
+              <label class="form-label" for="parentEmail">Parent Email Address</label>
               <span id="parentEmail-hint" class="form-hint">Reports will be sent to this email address.</span>
               <input type="email" id="parentEmail" name="parentEmail" class="form-control"
-                value="${escapeHtml(v.parentEmail || '')}" placeholder="e.g. jane@example.com" required 
+                value="${escapeHtml(v.parentEmail || '')}" placeholder="e.g. jane@example.com"
                 aria-describedby="parentEmail-hint" aria-errormessage="parentEmail-error" />
               <div id="parentEmail-error" class="error-msg"><span aria-hidden="true">❌</span> Please enter a valid email address.</div>
             </div>
@@ -159,10 +158,15 @@ export function initStudentForm(params = {}) {
     e.preventDefault();
     errorBox.style.display = 'none';
 
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
     const data = {
       studentName:   form.studentName.value.trim(),
-      parentName:    form.parentName.value.trim(),
-      parentEmail:   form.parentEmail.value.trim(),
+      parentName:    form.parentName.value.trim() || null,
+      parentEmail:   form.parentEmail.value.trim() || null,
       firstName:     form.firstName.value.trim() || null,
       lastName:      form.lastName.value.trim() || null,
       dateOfBirth:   form.dateOfBirth.value || null,
@@ -171,11 +175,6 @@ export function initStudentForm(params = {}) {
       startDate:     form.startDate.value || null,
       tutorAssigned: form.tutorAssigned.value || null,
     };
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
 
     btnSave.disabled = true;
     btnSave.innerHTML = `<svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/></svg> Saving…`;

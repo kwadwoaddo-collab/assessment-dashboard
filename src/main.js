@@ -6,7 +6,7 @@ import './style.css';
 import { initAuth, completeMagicLinkSignIn } from './auth.js';
 import { isSignInWithEmailLink } from 'firebase/auth';
 import { auth } from './firebase.js';
-import { getState, setState, subscribe } from './store.js';
+import { getState, setState, subscribe, isManagerOrAdmin } from './store.js';
 import { navigate, initRouter, registerRoute, render } from './router.js';
 import { renderSidebar, updateActiveNav } from './components/nav.js';
 import { getPendingReportsCount } from './db.js';
@@ -111,7 +111,7 @@ function registerRoutes() {
 // ── Pending count for sidebar badge ──────────────────────────
 async function refreshPendingCount() {
   const user = getState('currentUser');
-  if (!user || user.role !== 'admin') return;
+  if (!user || !isManagerOrAdmin()) return;
   try {
     const count = await getPendingReportsCount();
     setState('pendingReportsCount', count);

@@ -69,7 +69,7 @@ function renderManagerGuide() {
       ${steps([
         'Click <strong>Students</strong> in the left sidebar.',
         'Click <strong>+ Add Student</strong> (top right).',
-        'Fill in: Student Name, Parent / Guardian Name, and Parent Email Address <em>(required)</em>. Add Year Group and Date of Birth if available.',
+        'Fill in: Student Name <em>(required)</em>. Parent / Guardian Name and Parent Email Address are optional (can be completed later before sending reports). Add Year Group and Date of Birth if available.',
         'Click <strong>Add Student</strong>.',
       ])}
       ${tip('Use <strong>Import from CSV</strong> on the Students page to upload an entire class at once. Download the template, fill it in, then upload.')}
