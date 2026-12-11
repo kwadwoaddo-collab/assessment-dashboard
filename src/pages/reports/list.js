@@ -6,7 +6,7 @@ import { getReports, getStudents, getUsers, deleteReport } from '../../db.js';
 import { navigate } from '../../router.js';
 import {
   formatDate, escapeHtml, statusLabel, workingLevelClass,
-  SUBJECTS, ASSESSMENT_TYPES, debounce, parseDate
+  subjectOptionsHtml, subjectMatches, ASSESSMENT_TYPES, debounce, parseDate
 } from '../../utils.js';
 import { getState, isAdmin, isManagerOrAdmin } from '../../store.js';
 import { toast } from '../../components/toast.js';
@@ -72,7 +72,7 @@ export async function renderReportsList(params = {}) {
           <label class="form-label">Subject</label>
           <select id="filter-subject" class="form-control">
             <option value="">All Subjects</option>
-            ${SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join('')}
+            ${subjectOptionsHtml()}
           </select>
         </div>
 
@@ -222,7 +222,7 @@ export function initReportsList(params = {}) {
       const s = studentMap[r.studentId];
       return (s?.studentName || '').toLowerCase().includes(q);
     });
-    if (subject) filtered = filtered.filter(r => r.subject === subject);
+    if (subject) filtered = filtered.filter(r => subjectMatches(r.subject, subject));
     if (type)    filtered = filtered.filter(r => r.assessmentType === type);
     if (status)  filtered = filtered.filter(r => r.status === status);
     if (tutorId) filtered = filtered.filter(r => r.createdBy === tutorId);
