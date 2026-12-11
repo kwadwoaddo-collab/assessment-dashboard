@@ -124,13 +124,37 @@ export const CENTRES = {
   }
 };
 
-export const SUBJECTS = [
-  'Mathematics',
-  'English',
-  'Verbal Reasoning',
-  'Non-Verbal Reasoning',
-  'Science',
+// Parent subjects stay selectable on their own; sub-subjects are stored as
+// "<Parent> – <Sub>" (en dash, no leading spaces).
+export const SUBJECT_OPTIONS = [
+  { value: 'Mathematics' },
+  { value: 'English' },
+  { value: 'English – SPaG', sub: true },
+  { value: 'English – Comprehension', sub: true },
+  { value: 'English – Writing', sub: true },
+  { value: 'Verbal Reasoning' },
+  { value: 'Non-Verbal Reasoning' },
+  { value: 'Science' },
+  { value: 'Science – Chemistry', sub: true },
+  { value: 'Science – Physics', sub: true },
+  { value: 'Science – Biology', sub: true },
 ];
+
+export const SUBJECTS = SUBJECT_OPTIONS.map(o => o.value);
+
+/** True if report subject matches a filter value (a parent also matches its sub-subjects). */
+export function subjectMatches(reportSubject, filterValue) {
+  if (!filterValue) return true;
+  const s = reportSubject || '';
+  return s === filterValue || s.startsWith(filterValue + ' – ');
+}
+
+/** <option> list for subject selects; sub-subjects are indented visually only. */
+export function subjectOptionsHtml(selected = '') {
+  return SUBJECT_OPTIONS.map(o =>
+    `<option value="${o.value}" ${selected === o.value ? 'selected' : ''}>${o.sub ? '&nbsp;&nbsp;&nbsp;&nbsp;' : ''}${o.value}</option>`
+  ).join('');
+}
 
 export const ASSESSMENT_TYPES = [
   'Initial Assessment',

@@ -3,7 +3,7 @@
 // ================================================================
 
 import {
-  getReportById, getStudentById, getUserById,
+  getReports, getReportById, getStudentById, getUserById,
   approveReport, rejectReport
 } from '../../db.js';
 import { navigate } from '../../router.js';
@@ -13,10 +13,28 @@ import {
   formatDate, escapeHtml, workingLevelClass, CENTRES
 } from '../../utils.js';
 
+/**
+ * Next report in the Pending Approval queue, in the same order as the
+ * Pending Approval tab (getReports() = createdAt desc, filtered to 'submitted').
+ * Wraps to nothing at the end of the queue. Never throws.
+ */
+async function findNextPendingId(currentId) {
+  try {
+    const pending = (await getReports()).filter(r => r.status === 'submitted');
+    const idx = pending.findIndex(r => r.id === currentId);
+    const rest = idx === -1 ? pending : pending.slice(idx + 1);
+    return rest.length ? rest[0].id : null;
+  } catch (e) {
+    console.error('[approve] could not load next pending report', e);
+    return null;
+  }
+}
+
 export async function renderReportApprove(params = {}) {
   if (!params.id) return `<div class="empty-state"><h3>No report selected</h3></div>`;
 
   let report, student, tutor;
+  let nextId = null;
   try {
     report = await getReportById(params.id);
     if (!report) return `<div class="empty-state"><h3>Report not found</h3></div>`;
@@ -32,6 +50,7 @@ export async function renderReportApprove(params = {}) {
       getStudentById(report.studentId),
       getUserById(report.createdBy),
     ]);
+    nextId = await findNextPendingId(params.id);
   } catch (e) {
     return `<div class="empty-state"><h3>Error</h3><p>${e.message}</p></div>`;
   }
@@ -48,6 +67,9 @@ export async function renderReportApprove(params = {}) {
           <button class="btn btn-secondary" id="btn-edit-report">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             Edit Report
+          </button>
+          <button class="btn btn-secondary" id="btn-next-report" ${nextId ? `data-next-id="${escapeHtml(nextId)}"` : 'disabled'}>
+            ${nextId ? 'Next →' : 'No more pending'}
           </button>
         </div>
       </div>
@@ -163,6 +185,30 @@ export function initReportApprove(params = {}) {
     navigate('report-create', { reportId: params.id })
   );
 
+  const nextBtn = document.getElementById('btn-next-report');
+  const nextId = nextBtn?.dataset.nextId || null;
+  nextBtn?.addEventListener('click', async () => {
+    if (!nextId) return;
+    const unsaved = document.getElementById('manager-comments')?.value.trim();
+    if (unsaved) {
+      const ok = await confirmDialog(
+        'You have Manager Comments that have not been saved. They will be lost if you move to the next report.',
+        { title: 'Discard comments?', confirmText: 'Discard & go next' }
+      );
+      if (!ok) return;
+    }
+    navigate('report-approve', { id: nextId });
+  });
+
+  // After approve/reject, offer to continue with the next pending report.
+  async function afterDecision(fallback) {
+    if (nextId) {
+      const go = await confirmDialog('Go to the next pending report?', { title: 'Next report', confirmText: 'Next report', cancelText: 'Not now' });
+      if (go) { navigate('report-approve', { id: nextId }); return; }
+    }
+    fallback();
+  }
+
   document.getElementById('btn-approve')?.addEventListener('click', async () => {
     const btn = document.getElementById('btn-approve');
     const comments = document.getElementById('manager-comments')?.value.trim() || '';
@@ -172,7 +218,7 @@ export function initReportApprove(params = {}) {
     try {
       await approveReport(params.id, comments);
       toast.success('Report approved! You can now send it to the parent.');
-      navigate('report-detail', { id: params.id });
+      await afterDecision(() => navigate('report-detail', { id: params.id }));
     } catch (e) {
       btn.disabled = false;
       toast.error('Failed to approve: ' + e.message);
@@ -201,7 +247,7 @@ export function initReportApprove(params = {}) {
     try {
       await rejectReport(params.id, reason);
       toast.warning('Report rejected. The tutor has been notified.');
-      navigate('reports-pending');
+      await afterDecision(() => navigate('reports-pending'));
     } catch (e) {
       btn.disabled = false;
       toast.error('Failed to reject: ' + e.message);

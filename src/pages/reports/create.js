@@ -10,7 +10,7 @@ import { getState, isAdmin, isManagerOrAdmin } from '../../store.js';
 import { navigate } from '../../router.js';
 import { toast } from '../../components/toast.js';
 import {
-  SUBJECTS, ASSESSMENT_TYPES, WORKING_LEVELS,
+  subjectOptionsHtml, ASSESSMENT_TYPES, WORKING_LEVELS,
   HOMEWORK_OPTIONS, ATTENDANCE_OPTIONS, BEHAVIOUR_OPTIONS,
   escapeHtml, formatDateForInput
 } from '../../utils.js';
@@ -195,7 +195,7 @@ function renderStep2() {
           <label class="form-label" for="subject">Subject <span class="required">*</span></label>
           <select id="subject" class="form-control" required aria-errormessage="subject-error">
             <option value="">— Select subject —</option>
-            ${SUBJECTS.map(s => `<option value="${s}" ${formData.subject === s ? 'selected' : ''}>${s}</option>`).join('')}
+            ${subjectOptionsHtml(formData.subject)}
           </select>
           <div id="subject-error" class="error-msg"><span aria-hidden="true">❌</span> Please select a subject.</div>
         </div>
